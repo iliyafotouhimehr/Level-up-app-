@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e14">
+<meta name="description" content="LEVEL UP — Personal Performance System">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>LEVEL UP</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e14;--panel:#141a24;--line:#293342;--gold:#e5c27b;--muted:#929cad;--green:#8ed6ad;--red:#f18a8a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e8eaf0;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:18px 14px 50px}.top,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:23px;font-weight:900;letter-spacing:.16em}.gold{color:var(--gold)}.muted{color:var(--muted)}.tiny{font-size:11px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.hero{background:linear-gradient(125deg,#202a3a,#141a24 75%);border-color:#665337}
+h2{font-size:14px;letter-spacing:.08em;margin:0 0 5px}p{margin:4px 0}.balance{font-size:40px;font-weight:850}
+.btn{background:#202938;border:1px solid #354052;color:#e8eaf0;border-radius:9px;padding:9px 12px;cursor:pointer;font:inherit;font-size:12px}
+.primary{background:#b18a4d;color:#10131a;border-color:#b18a4d;font-weight:800}.danger{color:var(--red)}.green{color:var(--green)}
+.bar{height:7px;background:#2b3443;border-radius:9px;overflow:hidden}.bar>div{height:100%;background:var(--gold);width:0}
+.task{display:flex;align-items:center;gap:9px;padding:11px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}
+.task input[type=checkbox]{width:20px;height:20px;accent-color:#c5a366;flex-shrink:0}
+.taskname{flex:1;min-width:0}.tag{font-size:10px;padding:4px 7px;border-radius:20px;background:#273142;color:#c5ccd8;white-space:nowrap}
+input,select{background:#0d131d;color:#e8eaf0;border:1px solid #354052;border-radius:8px;padding:10px;min-width:0;width:100%;font:inherit}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.reward{background:#1b2330;border:1px solid #303b4d;border-radius:12px;padding:12px;min-width:0}
+.actions{display:flex;gap:5px;flex-wrap:wrap}.actions .btn{padding:7px 9px}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+dialog{background:#141a24;color:#e8eaf0;border:1px solid #566174;border-radius:15px;width:min(92vw,420px);padding:20px}
+dialog::backdrop{background:#000b}.form{display:flex;flex-direction:column;gap:12px}.form label{font-size:12px;color:var(--muted)}
+.toast{min-height:20px;text-align:center;color:var(--gold);font-size:12px;margin-top:12px}
+@media(max-width:420px){main{padding:14px 10px 40px}.panel{padding:13px}.balance{font-size:34px}.task .btn{font-size:11px;padding:6px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div><div class="brand">LEVEL <span class="gold">UP</span></div><div class="muted tiny">PERSONAL PERFORMANCE SYSTEM</div></div>
+ <div class="tiny muted" id="date"></div>
+</header>
+<section class="panel hero">
+ <div class="row"><div><div class="muted tiny">YOUR COIN BALANCE</div><div class="balance gold">◈ <span id="balance">0</span></div></div><div class="right"><div class="muted tiny">CURRENT STREAK</div><div class="balance" style="font-size:25px" id="streak">0/7</div></div></div>
+ <hr><div class="row tiny"><span class="muted">Weekly challenge</span><span class="gold" id="week">0 / 7</span></div><div class="bar" style="margin-top:7px"><div id="weekbar"></div></div>
+ <div class="grid" style="margin-top:15px"><div><div class="gold" id="todaycoins">0</div><div class="muted tiny">Earned today</div></div><div><div class="danger" id="todayviolations">0</div><div class="muted tiny">Violations today</div></div></div>
+</section>
+<section class="panel">
+ <div class="row"><div><h2 class="green">01 / DAILY MISSIONS</h2><div class="muted tiny">Your daily commitments</div></div><button class="btn" id="addMission">＋ Add</button></div>
+ <div id="missions"></div>
+ <div class="reward" style="margin-top:12px"><div class="row"><b>Study progress</b><span class="tag">20 COINS MAX</span></div><p class="muted tiny">9+ hours = 20 coins · 7 to under 9 = 10 coins · under 7 = 0</p><div class="row"><div class="field"><label for="hours">Focused study hours today</label><input id="hours" type="number" min="0" max="24" step=".25" placeholder="e.g. 8.5"></div><div class="gold" id="studyReward">0 coins</div></div></div>
+ <div class="row tiny" style="margin-top:12px"><span class="muted">All missions + no violations</span><b class="gold">+50 bonus coins</b></div>
+</section>
+<section class="panel">
+ <div class="row"><div><h2 class="danger">02 / FORBIDDEN ACTIVITIES</h2><div class="muted tiny">Your personal restrictions</div></div><button class="btn" id="addRule">＋ Add</button></div><div id="rules"></div>
+ <p class="muted tiny">Record a violation only when you choose. Each rule has its own editable coin penalty.</p>
+</section>
+<section class="panel">
+ <div class="row"><div><h2 class="gold">03 / REWARD SHOP</h2><div class="muted tiny">Save coins for something you value</div></div><button class="btn primary" id="addReward">＋ New reward</button></div><div id="shop" class="grid" style="margin-top:12px"></div>
+</section>
+<section class="panel">
+ <h2>04 / WALLET & HISTORY</h2><div class="grid" style="margin-top:12px"><div class="reward"><div class="muted tiny">Total earned</div><b class="gold" id="earned">0</b></div><div class="reward"><div class="muted tiny">Total spent</div><b id="spent">0</b></div></div>
+ <div class="row" style="margin-top:14px"><b class="tiny">Recent transactions</b><button class="btn" id="export">Export backup</button></div><div id="history" style="margin-top:10px"></div>
+</section>
+<section class="panel">
+ <h2>05 / STATISTICS</h2><div class="grid" style="margin-top:12px"><div class="reward"><div class="muted tiny">Successful days this month</div><b id="monthdays">0</b></div><div class="reward"><div class="muted tiny">Monthly violations</div><b id="monthviolations">0</b></div></div>
+ <p class="muted tiny">A successful day means every mission is complete and no violation was recorded.</p>
+</section>
+<div class="toast" id="toast" role="status"></div>
+</main>
+<dialog id="editor"><form method="dialog" class="form" id="editForm"><h2 id="dialogTitle">Add item</h2><div id="fields"></div><div class="actions"><button class="btn primary" value="save" id="save">Save</button><button class="btn" value="cancel">Cancel</button></div></form></dialog>
+<script src="app.js"></script>
+</body></html>
